@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "411560500929",
+    "project_id": "healthplatform-41b48",
+    "storage_bucket": "healthplatform-41b48.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:411560500929:android:d4446666879a981494be40",
+        "android_client_info": {
+          "package_name": "com.swasthik.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "411560500929-59udish24kod07409sb58or8aadm0aa6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCKJmgX9uf1KhPl682eFdfvY3hT_qNVNBk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "411560500929-59udish24kod07409sb58or8aadm0aa6.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
