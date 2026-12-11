@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HeaderLinks } from '@/components/layout/header-links';
+import { Logo } from '@/components/layout/logo';
 
 const icon = (name: SymbolViewProps['name']) =>
   function TabIcon({ color, size }: { color: SymbolViewProps['tintColor']; size: number }) {
@@ -17,7 +18,7 @@ export default function TabsLayout() {
     <Tabs
       // Wide screens use the links in the header instead.
       tabBar={(props) => (
-        <View className="md:hidden">
+        <View className="lg:hidden">
           <BottomTabBar {...props} />
         </View>
       )}
@@ -33,6 +34,7 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Swasthik',
+          headerTitle: () => <Logo />,
           tabBarLabel: 'Home',
           tabBarIcon: icon({ ios: 'house', android: 'home', web: 'home' }),
         }}

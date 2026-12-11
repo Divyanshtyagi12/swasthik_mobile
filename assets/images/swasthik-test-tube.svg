@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Swasthik test tube icon</title>
+  <desc id="desc">A tilted blue test tube, half full of teal liquid, with bubbles.</desc>
+  <defs>
+    <linearGradient id="glass" x1="64" y1="8" x2="64" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0757B8"/>
+      <stop offset="1" stop-color="#0876C9"/>
+    </linearGradient>
+    <linearGradient id="liquid" x1="64" y1="52" x2="64" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#12C8B7"/>
+      <stop offset="1" stop-color="#0AAFAF"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="rotate(30 64 64)">
+    <!-- Liquid: its surface stays level while the tube is tilted -->
+    <path d="M48 73 80 55V96A16 16 0 0 1 48 96Z" fill="url(#liquid)"/>
+
+    <!-- Glass -->
+    <path d="M48 16V96A16 16 0 0 0 80 96V16" fill="none" stroke="url(#glass)" stroke-width="8"/>
+
+    <!-- Rim -->
+    <path d="M40 14H88" fill="none" stroke="#0757B8" stroke-width="10" stroke-linecap="round"/>
+
+    <!-- Bubbles in the liquid -->
+    <circle cx="69" cy="78" r="4.5" fill="#FFFFFF"/>
+    <circle cx="60" cy="93" r="3.5" fill="#FFFFFF"/>
+  </g>
+</svg>

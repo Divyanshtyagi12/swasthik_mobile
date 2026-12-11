@@ -101,6 +101,15 @@ export default function ServiceScreen() {
               </Stat>
             )}
           </View>
+
+          <Button
+            variant="link"
+            title="Compare prices at other centres"
+            onPress={() =>
+              router.push({ pathname: '/compare/[serviceId]', params: { serviceId } })
+            }
+            className="mt-2 self-start"
+          />
         </View>
 
         <View className="border-t border-gray-200 p-6">

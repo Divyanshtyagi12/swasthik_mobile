@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 128" role="img" aria-labelledby="title desc">
+  <title id="title">Healthcare heart in caring hand</title>
+  <desc id="desc">A blue and teal heart with a white ECG pulse, floating above a supportive blue hand.</desc>
+  <defs>
+    <linearGradient id="heartFill" x1="58" y1="7" x2="110" y2="76" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1685D8"/><stop offset="1" stop-color="#00B99B"/>
+    </linearGradient>
+    <linearGradient id="handFill" x1="9" y1="82" x2="142" y2="119" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0756B8"/><stop offset="1" stop-color="#1687D5"/>
+    </linearGradient>
+  </defs>
+  <!-- Heart -->
+  <path d="M80 75 45 43C26 25 38 5 56 5c11 0 19 7 24 16 5-9 13-16 24-16 18 0 30 20 11 38L80 75Z"
+        fill="url(#heartFill)"/>
+  <!-- ECG -->
+  <path d="M51 39h15l6-12 9 24 7-14h15"
+        fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Supporting hand / palm -->
+  <path d="M11 91 31 76c4-3 8-4 13-3l19 5 14-2c5-.5 8 5 4 8l-10 6 26-5 24-12c7-3 13 4 8 10l-15 14c-5 5-11 8-18 9l-37 7c-9 2-18 0-25-5L11 91Z"
+        fill="url(#handFill)"/>
+  <path d="M30 77 17 88M70 91l25-5"
+        fill="none" stroke="#0A4D9D" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+</svg>

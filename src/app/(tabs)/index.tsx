@@ -1,3 +1,5 @@
+import { Image } from 'expo-image';
+import { Link } from 'expo-router';
 import { type ReactElement, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -70,9 +72,19 @@ export default function HomeScreen() {
   const header = (
     <View className="gap-4 px-3 pb-3">
       <View className="gap-1">
-        <Text role="heading" className="text-3xl font-bold text-gray-900">
-          Healthcare Services
-        </Text>
+        <View className="flex-row items-center gap-2">
+          <Text role="heading" className="shrink text-3xl font-bold text-gray-900">
+            Healthcare Services
+          </Text>
+          <Image
+            source={require("@/assets/images/swasthik-stethoscope.svg")}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           
+            style={{ width: 36, height: 36 }}
+            contentFit="contain"
+            // Only decoration, so screen readers skip it.
+            alt=""
+            accessible={false}
+          />
+        </View>
         <Text className="text-base text-gray-600">
           Find healthcare services from trusted providers.
         </Text>
@@ -103,6 +115,13 @@ export default function HomeScreen() {
           ))}
         </View>
       )}
+
+      {/* A link, so it works on the website before the page's code has loaded. */}
+      <Link
+        href="/compare"
+        className="self-start overflow-hidden rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900">
+        Compare test prices
+      </Link>
 
       <LocationBar
         hasLocation={location !== null}

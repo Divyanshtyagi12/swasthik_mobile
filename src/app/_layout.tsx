@@ -3,6 +3,9 @@ import '@/global.css';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+import { HeaderLinks } from '@/components/layout/header-links';
+import { MenuProvider } from '@/components/layout/menu-provider';
+
 // Someone who opens a link to a test can still go back to the home screen.
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -10,11 +13,13 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   return (
-    <>
+    <MenuProvider>
       <StatusBar style="dark" />
-      <Stack>
+      <Stack screenOptions={{ headerRight: () => <HeaderLinks /> }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Swasthik' }} />
-        <Stack.Screen name="login" options={{ title: 'Login' }} />
+        <Stack.Screen name="login" options={{ title: 'Login', headerRight: undefined }} />
+        <Stack.Screen name="compare/index" options={{ title: 'Compare prices' }} />
+        <Stack.Screen name="compare/[serviceId]" options={{ title: 'Compare prices' }} />
         <Stack.Screen
           name="shops/[shopId]/services/[serviceId]/index"
           options={{ title: 'Test details' }}
@@ -31,6 +36,6 @@ export default function RootLayout() {
         <Stack.Screen name="partner" options={{ title: 'Partner' }} />
         <Stack.Screen name="admin" options={{ title: 'Admin panel' }} />
       </Stack>
-    </>
+    </MenuProvider>
   );
 }

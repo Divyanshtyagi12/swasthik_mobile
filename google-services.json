@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "411560500929-hq02b4i9rkepsmuv43fb62i9sa86g9jc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.swasthik.app",
+            "certificate_hash": "d815c258269706968d8359236cf3d1b2716aafaf"
+          }
+        },
+        {
           "client_id": "411560500929-59udish24kod07409sb58or8aadm0aa6.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -29,6 +37,13 @@
             {
               "client_id": "411560500929-59udish24kod07409sb58or8aadm0aa6.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "411560500929-f8ljtt4bi2fc4b336stu3ck5tfqdj0lj.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.swasthik.app"
+              }
             }
           ]
         }
