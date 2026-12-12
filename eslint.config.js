@@ -5,6 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*'],
+    // The Next.js API has its own lint setup: npm run backend:lint.
+    ignores: ['dist/*', 'backend/**'],
   },
 ]);
