@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Home carousel, slide 2: compare and save -->
+  <circle cx="64" cy="64" r="60" fill="#CCFBF1"/>
+
+  <!-- Back price tag -->
+  <g transform="translate(22 26) rotate(-14)">
+    <path d="M16 0H58a7 7 0 0 1 7 7v26a7 7 0 0 1-7 7H16L0 20Z" fill="#5EEAD4"/>
+    <circle cx="15" cy="20" r="4.5" fill="#CCFBF1"/>
+    <path d="M28 14h24M28 26h16" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Front price tag, the lower price -->
+  <g transform="translate(20 56) rotate(6)">
+    <path d="M16 0H62a7 7 0 0 1 7 7v26a7 7 0 0 1-7 7H16L0 20Z" fill="#0F766E"/>
+    <circle cx="15" cy="20" r="4.5" fill="#CCFBF1"/>
+    <path d="M28 14h26M28 26h18" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Rupee coin -->
+  <circle cx="92" cy="90" r="20" fill="#FCD34D" stroke="#D97706" stroke-width="4"/>
+  <path d="M84 80h16M84 86h16M87 80c9 0 9 12 0 12h-2l11 10" fill="none" stroke="#92400E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Down arrow: you pay less -->
+  <path d="M100 22v22M92 36l8 8 8-8" fill="none" stroke="#0F766E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

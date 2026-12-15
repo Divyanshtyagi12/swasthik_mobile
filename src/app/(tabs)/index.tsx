@@ -1,17 +1,19 @@
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
-import { type ReactElement, useEffect, useState } from 'react';
+import { type ReactElement, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
   Text,
+  type TextInputInstance,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PromoCarousel } from '@/components/home/promo-carousel';
 import { LocationBar } from '@/components/shops/location-bar';
 import { ShopCard } from '@/components/shops/shop-card';
 import { Button } from '@/components/ui/button';
@@ -31,6 +33,8 @@ export default function HomeScreen() {
   // until typing pauses, so each keystroke isn't a request.
   const [query, setQuery] = useState('');
   const [searchedFor, setSearchedFor] = useState('');
+
+  const searchBox = useRef<TextInputInstance>(null);
 
   const {
     ready,
@@ -77,7 +81,7 @@ export default function HomeScreen() {
             Healthcare Services
           </Text>
           <Image
-            source={require("@/assets/images/swasthik-stethoscope.svg")}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           
+            source={require("@/assets/images/swasthik-stethoscope.svg")}
             style={{ width: 36, height: 36 }}
             contentFit="contain"
             // Only decoration, so screen readers skip it.
@@ -91,6 +95,7 @@ export default function HomeScreen() {
       </View>
 
       <SearchBar
+        ref={searchBox}
         value={query}
         onChangeText={setQuery}
         onSubmit={() => search(query)}
@@ -98,6 +103,11 @@ export default function HomeScreen() {
         label="Search tests or centres"
         placeholder="Search tests, centres or area"
       />
+
+      {/* Hidden while searching, so the results come first. */}
+      {!searching && (
+        <PromoCarousel onFindTest={() => searchBox.current?.focus()} onSearch={search} />
+      )}
 
       {!searching && popular.length > 0 && (
         <View className="flex-row flex-wrap items-center gap-2">

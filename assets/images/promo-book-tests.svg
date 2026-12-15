@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Home carousel, slide 1: book tests near you -->
+  <defs>
+    <linearGradient id="liquid" x1="64" y1="52" x2="64" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#12C8B7"/>
+      <stop offset="1" stop-color="#0AAFAF"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="64" cy="64" r="60" fill="#DBEAFE"/>
+
+  <!-- Calendar -->
+  <rect x="18" y="30" width="74" height="70" rx="10" fill="#FFFFFF" stroke="#0757B8" stroke-width="5"/>
+  <path d="M18 40a10 10 0 0 1 10-10h54a10 10 0 0 1 10 10v9H18Z" fill="#0757B8"/>
+  <path d="M37 22v14M73 22v14" stroke="#0876C9" stroke-width="6" stroke-linecap="round"/>
+
+  <g fill="#BFDBFE">
+    <rect x="28" y="58" width="11" height="10" rx="2.5"/>
+    <rect x="44" y="58" width="11" height="10" rx="2.5"/>
+    <rect x="60" y="58" width="11" height="10" rx="2.5"/>
+    <rect x="28" y="75" width="11" height="10" rx="2.5"/>
+    <rect x="44" y="75" width="11" height="10" rx="2.5"/>
+  </g>
+
+  <!-- The booked day -->
+  <rect x="60" y="75" width="11" height="10" rx="2.5" fill="#12C8B7"/>
+
+  <!-- Test tube in front, as in the Swasthik test tube icon -->
+  <g transform="translate(60 44) scale(0.56) rotate(30 64 64)">
+    <path d="M48 16V96A16 16 0 0 0 80 96V16" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="22" stroke-linejoin="round"/>
+    <path d="M48 73 80 55V96A16 16 0 0 1 48 96Z" fill="url(#liquid)"/>
+    <path d="M48 16V96A16 16 0 0 0 80 96V16" fill="none" stroke="#0757B8" stroke-width="8"/>
+    <path d="M40 14H88" fill="none" stroke="#0757B8" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="69" cy="78" r="4.5" fill="#FFFFFF"/>
+    <circle cx="60" cy="93" r="3.5" fill="#FFFFFF"/>
+  </g>
+</svg>

@@ -1,9 +1,11 @@
 import { SymbolView } from 'expo-symbols';
-import { Pressable, TextInput, View } from 'react-native';
+import { type Ref } from 'react';
+import { Pressable, TextInput, type TextInputInstance, View } from 'react-native';
 
 const ICON_COLOR = '#6b7280';
 
 export function SearchBar({
+  ref,
   value,
   onChangeText,
   onSubmit,
@@ -11,6 +13,8 @@ export function SearchBar({
   label,
   placeholder,
 }: {
+  // The text box, so a screen can focus it.
+  ref?: Ref<TextInputInstance>;
   value: string;
   onChangeText: (value: string) => void;
   onSubmit: () => void;
@@ -29,6 +33,7 @@ export function SearchBar({
       />
 
       <TextInput
+        ref={ref}
         value={value}
         onChangeText={onChangeText}
         onSubmitEditing={onSubmit}

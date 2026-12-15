@@ -1,8 +1,15 @@
 import { router } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { Logo } from '@/components/layout/logo';
 import { authFetch } from '@/lib/auth/authFetch';
@@ -14,6 +21,12 @@ import { useOnTab } from '@/lib/navigation/useOnTab';
 import { UserProfile } from '@/types/user';
 
 type OpenMenu = 'all' | 'account' | null;
+
+const OPEN = { duration: 380, easing: Easing.out(Easing.cubic) };
+const CLOSE = { duration: 300, easing: Easing.in(Easing.cubic) };
+
+// Until the side menu is measured. Its full width is w-80.
+const DRAWER_WIDTH = 320;
 
 interface Menu {
   user: AuthUser | null;
@@ -98,7 +111,37 @@ export function MenuProvider({ children }: { children: ReactNode }) {
 
   const role = loaded && loaded.uid === user?.uid ? loaded.role : null;
 
-  const close = () => setOpenMenu(null);
+  // 0 is closed, 1 is open. The menu stays on screen until it has slid
+  // away. With "reduce motion" on, Reanimated skips straight to the end.
+  const progress = useSharedValue(0);
+  const drawerWidth = useSharedValue(DRAWER_WIDTH);
+
+  const open = (menu: 'all' | 'account') => {
+    setOpenMenu(menu);
+    progress.set(withTiming(1, OPEN));
+  };
+
+  const close = () => {
+    progress.set(
+      withTiming(0, CLOSE, (finished) => {
+        // Not finished if it was opened again on the way out.
+        if (finished) {
+          scheduleOnRN(setOpenMenu, null);
+        }
+      })
+    );
+  };
+
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.get() }));
+
+  const drawerStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: (1 - progress.get()) * drawerWidth.get() }],
+  }));
+
+  const popoverStyle = useAnimatedStyle(() => ({
+    opacity: progress.get(),
+    transform: [{ translateY: (1 - progress.get()) * -8 }, { scale: 0.95 + progress.get() * 0.05 }],
+  }));
 
   const go = (link: NavLink) => {
     close();
@@ -124,40 +167,47 @@ export function MenuProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <MenuContext.Provider value={{ user, loading, role, open: setOpenMenu }}>
+    <MenuContext.Provider value={{ user, loading, role, open }}>
       {children}
 
       <Modal
         visible={isOpen}
         transparent
-        animationType="fade"
+        // The menu animates itself below.
+        animationType="none"
         // Cover the whole screen on Android, including behind the system bars.
         statusBarTranslucent
         navigationBarTranslucent
         onRequestClose={close}>
-        <View className={`flex-1 items-end ${openMenu === 'all' ? 'bg-black/40' : ''}`}>
-          <Pressable
-            accessibilityLabel="Close menu"
-            onPress={close}
-            className="absolute inset-0"
-          />
+        <View className="flex-1 items-end">
+          {openMenu === 'all' && (
+            <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]} />
+          )}
+
+          <Pressable accessibilityLabel="Close menu" onPress={close} className="absolute inset-0" />
 
           {openMenu === 'account' ? (
-            <View className="mr-4 mt-14 w-60 rounded-xl border border-gray-200 bg-white p-2 shadow-lg">
-              {accountLinks(role).map((link) => (
-                <MenuRow
-                  key={link.label}
-                  label={link.label}
-                  icon={link.icon}
-                  onPress={() => go(link)}
-                />
-              ))}
-              {logOutRow}
-            </View>
+            <Animated.View style={[styles.popover, popoverStyle]}>
+              <View className="w-60 rounded-xl border border-gray-200 bg-white p-2 shadow-lg">
+                {accountLinks(role).map((link) => (
+                  <MenuRow
+                    key={link.label}
+                    label={link.label}
+                    icon={link.icon}
+                    onPress={() => go(link)}
+                  />
+                ))}
+                {logOutRow}
+              </View>
+            </Animated.View>
           ) : (
-            <View
-              className="h-full w-80 max-w-[85%] bg-white"
-              style={{ paddingTop: insets.top, paddingRight: insets.right }}>
+            <Animated.View
+              onLayout={(event) => drawerWidth.set(event.nativeEvent.layout.width)}
+              style={[
+                styles.drawer,
+                { paddingTop: insets.top, paddingRight: insets.right },
+                drawerStyle,
+              ]}>
               <View className="flex-row items-center justify-between border-b border-gray-200 py-2 pl-5 pr-2">
                 <Logo />
                 <Pressable
@@ -193,10 +243,19 @@ export function MenuProvider({ children }: { children: ReactNode }) {
                   </View>
                 ))}
               </ScrollView>
-            </View>
+            </Animated.View>
           )}
         </View>
       </Modal>
     </MenuContext.Provider>
   );
 }
+
+// Plain styles, as these are animated views.
+const styles = StyleSheet.create({
+  backdrop: { backgroundColor: 'rgba(0, 0, 0, 0.4)' },
+  // mr-4 mt-14, growing from the Account button's corner.
+  popover: { marginRight: 16, marginTop: 56, transformOrigin: 'top right' },
+  // h-full w-80 max-w-[85%] bg-white
+  drawer: { height: '100%', width: 320, maxWidth: '85%', backgroundColor: '#ffffff' },
+});
