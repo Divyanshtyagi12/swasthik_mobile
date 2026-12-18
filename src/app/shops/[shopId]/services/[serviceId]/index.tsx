@@ -129,15 +129,25 @@ export default function ServiceScreen() {
             {address.city}, {address.state} - {address.pincode}
           </Text>
 
-          {hasCoordinates(address) && (
+          <View className="flex-row flex-wrap gap-x-5">
             <Button
               variant="link"
-              title="Directions"
-              accessibilityLabel={`Directions to ${shop.name}`}
-              onPress={() => Linking.openURL(googleDirectionsUrl(address))}
-              className="self-start"
+              title="View centre"
+              accessibilityLabel={`View ${shop.name}`}
+              onPress={() =>
+                router.push({ pathname: '/shops/[shopId]', params: { shopId } })
+              }
             />
-          )}
+
+            {hasCoordinates(address) && (
+              <Button
+                variant="link"
+                title="Directions"
+                accessibilityLabel={`Directions to ${shop.name}`}
+                onPress={() => Linking.openURL(googleDirectionsUrl(address))}
+              />
+            )}
+          </View>
         </View>
 
         <View className="border-t border-gray-200 p-6">

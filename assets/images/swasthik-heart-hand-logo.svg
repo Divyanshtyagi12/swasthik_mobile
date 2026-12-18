@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Swasthik healthcare heart and hand logo</title>
+  <desc id="desc">A blue-to-teal heart with a white ECG line fading into the right edge, held by a blue gradient hand.</desc>
+  <defs>
+    <linearGradient id="heartGradient" x1="0%" y1="45%" x2="100%" y2="55%">
+      <stop offset="0%" stop-color="#0868E8"/>
+      <stop offset="52%" stop-color="#079BE0"/>
+      <stop offset="100%" stop-color="#08C9B9"/>
+    </linearGradient>
+    <linearGradient id="handGradient" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#075CE5"/>
+      <stop offset="100%" stop-color="#079DE5"/>
+    </linearGradient>
+    <linearGradient id="ecgFade" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="78%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Heart -->
+  <path fill="url(#heartGradient)" d="
+    M512 443
+    C450 394 270 277 270 177
+    C270 87 341 35 420 42
+    C466 46 498 73 512 112
+    C530 70 567 44 614 41
+    C696 35 758 91 758 178
+    C758 278 574 398 512 443 Z"/>
+
+  <!-- ECG: the final rising segment blends into the heart at its right edge -->
+  <path d="M344 245
+           L440 245
+           L474 177
+           Q480 165 486 180
+           L526 290
+           L557 235
+           Q562 225 574 225
+           L611 225
+           L727 137"
+        fill="none" stroke="url(#ecgFade)" stroke-width="17"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Supporting hand -->
+  <path fill="url(#handGradient)" d="
+    M185 530
+    C230 490 277 449 315 430
+    C351 412 389 422 431 437
+    C468 450 496 461 532 459
+    L561 457
+    C589 455 609 467 610 486
+    C611 506 588 522 556 536
+    L520 550
+    C582 544 641 537 684 527
+    C720 519 760 491 804 466
+    C835 448 858 440 879 449
+    C901 459 905 482 891 504
+    C881 521 861 538 842 555
+    L755 630
+    C733 649 711 661 681 667
+    L489 705
+    C441 715 393 710 352 688
+    L185 590
+    L151 570 Z"/>
+</svg>

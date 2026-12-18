@@ -1,4 +1,4 @@
-import { CatalogueService, ShopAddress } from '@/types/shop';
+import { BusinessType, CatalogueService, ShopAddress } from '@/types/shop';
 
 /*
  * Shapes returned by GET /api/shops, which customers see without
@@ -29,6 +29,17 @@ export interface PublicShop {
 export interface ShopsResponse {
   shops: PublicShop[];
   popular?: string[];
+}
+
+// GET /api/shops/[shopId]: one centre, for its profile page.
+export interface ShopProfile extends Omit<PublicShop, 'distanceKm'> {
+  email?: string;
+  businessType?: BusinessType;
+  homeCollection?: boolean;
+}
+
+export interface ShopProfileResponse {
+  shop: ShopProfile;
 }
 
 // GET /api/shops/[shopId]/services/[serviceId]: one test at one centre.

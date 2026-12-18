@@ -20,6 +20,8 @@ export default function RootLayout() {
         <Stack.Screen name="login" options={{ title: 'Login', headerRight: undefined }} />
         <Stack.Screen name="compare/index" options={{ title: 'Compare prices' }} />
         <Stack.Screen name="compare/[serviceId]" options={{ title: 'Compare prices' }} />
+        <Stack.Screen name="categories/[concern]" options={{ title: 'Category' }} />
+        <Stack.Screen name="shops/[shopId]/index" options={{ title: 'Centre' }} />
         <Stack.Screen
           name="shops/[shopId]/services/[serviceId]/index"
           options={{ title: 'Test details' }}

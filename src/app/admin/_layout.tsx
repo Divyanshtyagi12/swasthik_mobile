@@ -5,7 +5,7 @@ import { AdminProvider } from '@/components/admin/admin-provider';
 import { AreaLayout, type AreaLink } from '@/components/layout/area-layout';
 
 const LINKS: (Omit<AreaLink, 'active' | 'href'> & {
-  href: '/admin' | '/admin/shops' | '/admin/users' | '/admin/bookings';
+  href: '/admin' | '/admin/shops' | '/admin/tests' | '/admin/users' | '/admin/bookings';
 })[] = [
   { href: '/admin', label: 'Dashboard', description: 'Overview' },
   {
@@ -13,6 +13,7 @@ const LINKS: (Omit<AreaLink, 'active' | 'href'> & {
     label: 'Shop applications',
     description: 'Approve or reject centres',
   },
+  { href: '/admin/tests', label: 'Test catalogue', description: 'Categories for each test' },
   { href: '/admin/users', label: 'Users', description: 'Accounts and roles' },
   { href: '/admin/bookings', label: 'Bookings', description: 'All appointments' },
 ];

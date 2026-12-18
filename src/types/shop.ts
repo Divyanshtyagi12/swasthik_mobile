@@ -112,6 +112,8 @@ export interface CatalogueService {
   name: string;
   category: string;
   description?: string;
+  // Health concerns it's listed under. See lib/catalogue/concerns.ts.
+  concerns?: string[];
 }
 
 export interface ShopServiceRecord {

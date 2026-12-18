@@ -1,6 +1,7 @@
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { CardSkeleton, Pulse } from '@/components/ui/skeleton';
 
 export function ErrorText({ message }: { message: string }) {
   return message ? (
@@ -28,21 +29,26 @@ export function LoadStatus({
   refreshing?: boolean;
   onRetry: () => void;
 }) {
+  if (error && !refreshing) {
+    return (
+      <View className="grow items-center justify-center gap-4 bg-gray-50 p-6">
+        <Text role="alert" className="text-center text-base text-red-600">
+          {error}
+        </Text>
+        <Button title="Try again" onPress={onRetry} />
+      </View>
+    );
+  }
+
   return (
-    <View className="grow items-center justify-center gap-4 bg-gray-50 p-6">
-      {error && !refreshing ? (
-        <>
-          <Text role="alert" className="text-center text-base text-red-600">
-            {error}
-          </Text>
-          <Button title="Try again" onPress={onRetry} />
-        </>
-      ) : (
-        <>
-          <ActivityIndicator color="#2563eb" />
-          <Text className="text-base text-gray-600">Loading...</Text>
-        </>
-      )}
+    <View className="mx-auto w-full max-w-4xl grow bg-gray-50 p-4">
+      <Pulse>
+        <View className="gap-4">
+          <CardSkeleton />
+          <CardSkeleton />
+          <CardSkeleton />
+        </View>
+      </Pulse>
     </View>
   );
 }

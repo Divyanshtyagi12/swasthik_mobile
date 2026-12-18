@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "node --env-file=.env.local --import tsx scripts/seed.ts",
+    "tag-concerns": "node --env-file=.env.local --import tsx scripts/tag-concerns.ts",
     "shops:approve-existing": "node --env-file=.env.local --import tsx scripts/approve-existing-shops.ts",
     "make-admin": "node --env-file=.env.local --import tsx scripts/make-admin.ts"
   },

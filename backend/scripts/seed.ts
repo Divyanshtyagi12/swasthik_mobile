@@ -47,6 +47,7 @@ async function seed() {
         description:
           "Complete blood count test including major blood parameters.",
         category: "Blood Tests",
+        concerns: ["blood", "full-body"],
       },
 
       {
@@ -55,6 +56,7 @@ async function seed() {
         description:
           "Blood glucose testing for monitoring blood sugar levels.",
         category: "Blood Tests",
+        concerns: ["blood", "diabetes"],
       },
 
       {
@@ -63,6 +65,7 @@ async function seed() {
         description:
           "Cholesterol and triglyceride testing.",
         category: "Health Packages",
+        concerns: ["heart", "full-body"],
       },
 
       {
@@ -71,6 +74,7 @@ async function seed() {
         description:
           "Thyroid hormone testing.",
         category: "Health Packages",
+        concerns: ["thyroid", "full-body"],
       },
 
       {
@@ -79,6 +83,7 @@ async function seed() {
         description:
           "Vitamin D level testing.",
         category: "Blood Tests",
+        concerns: ["vitamins", "blood"],
       },
 
       {
@@ -87,6 +92,7 @@ async function seed() {
         description:
           "Electrocardiogram test.",
         category: "Heart Health",
+        concerns: ["heart"],
       },
 
       {
@@ -95,6 +101,7 @@ async function seed() {
         description:
           "Basic preventive health checkup.",
         category: "Health Packages",
+        concerns: ["full-body"],
       },
     ]);
 

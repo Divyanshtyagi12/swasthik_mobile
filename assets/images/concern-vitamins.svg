@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Concern tile: vitamins. A capsule and the sun (vitamin D). -->
+  <g fill="#F59E0B">
+    <circle cx="46" cy="18" r="8"/>
+    <rect x="44.5" y="2" width="3" height="5" rx="1.5"/>
+    <rect x="44.5" y="29" width="3" height="5" rx="1.5"/>
+    <rect x="57" y="16.5" width="5" height="3" rx="1.5"/>
+    <rect x="30" y="16.5" width="5" height="3" rx="1.5"/>
+  </g>
+  <g transform="rotate(-45 26 40)">
+    <path d="M26 26h0a10 10 0 0 1 10 10v4H16v-4a10 10 0 0 1 10-10Z" fill="#EA580C"/>
+    <path d="M16 40h20v4a10 10 0 0 1-10 10h0a10 10 0 0 1-10-10Z" fill="#FDBA74"/>
+  </g>
+</svg>

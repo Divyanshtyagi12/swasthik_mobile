@@ -2,12 +2,17 @@ import { Document, Schema } from "mongoose";
 
 import { registerModel } from "@/models/registerModel";
 
+import { CONCERNS, Concern } from "@/types/concerns";
+
 export interface IService extends Document {
   name: string;
   slug: string;
   description?: string;
 
   category: string;
+
+  // What customers browse by on the home screen. See types/concerns.ts.
+  concerns: Concern[];
 
   isActive: boolean;
 
@@ -41,6 +46,11 @@ const ServiceSchema = new Schema<IService>(
       type: String,
       required: true,
       index: true,
+    },
+
+    concerns: {
+      type: [{ type: String, enum: CONCERNS }],
+      default: [],
     },
 
     isActive: {

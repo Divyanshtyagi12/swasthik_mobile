@@ -1,12 +1,10 @@
-import { Link } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
 
+import { TestPriceRow } from '@/components/shops/test-price-row';
 import { EmptyText, ErrorText, LoadStatus } from '@/components/ui/feedback';
 import { Page } from '@/components/ui/page';
 import { SearchBar } from '@/components/ui/search-bar';
 import { PageHeading } from '@/components/ui/section';
-import { formatRupees } from '@/lib/format';
 import { useCustomerLocation } from '@/lib/geo/useCustomerLocation';
 import { useTestPrices } from '@/lib/shops/useTestPrices';
 
@@ -52,28 +50,8 @@ export default function CompareScreen() {
         />
       )}
 
-      {shown.map(({ test, offers }) => (
-        <Link
-          key={test._id}
-          href={{ pathname: '/compare/[serviceId]', params: { serviceId: test._id } }}
-          asChild>
-          <Pressable className="flex-row items-center justify-between gap-3 rounded-xl bg-white p-4 shadow-sm">
-            <View className="flex-1">
-              <Text className="text-base font-semibold text-gray-900">{test.name}</Text>
-              <Text className="text-sm text-gray-600">
-                {offers.length === 1 ? '1 centre' : `${offers.length} centres`}
-              </Text>
-            </View>
-            <View className="items-end">
-              <Text className="text-xs text-gray-500">
-                {offers.length === 1 ? 'Price' : 'Lowest price'}
-              </Text>
-              <Text className="text-lg font-bold text-gray-900">
-                {formatRupees(offers[0].finalPrice)}
-              </Text>
-            </View>
-          </Pressable>
-        </Link>
+      {shown.map((prices) => (
+        <TestPriceRow key={prices.test._id} prices={prices} />
       ))}
     </Page>
   );
