@@ -96,6 +96,9 @@ function Invoice({ user, appointmentId }: { user: AuthUser; appointmentId: strin
         <View className="flex-row items-start justify-between gap-4 border-y border-gray-200 py-3">
           <View className="flex-1">
             <Text className="text-sm font-medium text-gray-900">{invoice.service}</Text>
+            {invoice.includes && (
+              <Text className="text-sm text-gray-600">{invoice.includes}</Text>
+            )}
             <Text className="text-sm text-gray-600">{invoice.when}</Text>
           </View>
           <Text className="text-sm text-gray-900">{invoice.price}</Text>
@@ -109,12 +112,19 @@ function Invoice({ user, appointmentId }: { user: AuthUser; appointmentId: strin
               className="text-sm text-green-700"
             />
           )}
+          {invoice.homeCollection && (
+            <AmountRow
+              label={invoice.homeCollection.label}
+              amount={invoice.homeCollection.amount}
+              className="text-sm text-gray-700"
+            />
+          )}
           <AmountRow
             label="Total"
             amount={invoice.total}
             className="text-base font-semibold text-gray-900"
           />
-          <AmountRow label="Payment" amount="At the centre" className="text-sm text-gray-600" />
+          <AmountRow label="Payment" amount={invoice.payment} className="text-sm text-gray-600" />
         </View>
 
         <Text className="text-xs text-gray-500">{invoice.note}</Text>

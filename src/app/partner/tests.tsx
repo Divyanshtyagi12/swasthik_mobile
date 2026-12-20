@@ -74,12 +74,15 @@ function ServiceCard({
   user,
   service,
   canRemove,
+  offersHome,
   onUpdated,
   onRemoved,
 }: {
   user: AuthUser;
   service: ShopServiceRecord;
   canRemove: boolean;
+  // The centre offers home collection, so each test can say yes or no.
+  offersHome: boolean;
   onUpdated: (service: ShopServiceRecord) => void;
   onRemoved: () => void;
 }) {
@@ -95,7 +98,11 @@ function ServiceCard({
 
   const path = `/api/partner/shop/services/${service._id}`;
 
-  const update = async (body: Terms | { isAvailable: boolean }) => {
+  const atHome = service.homeCollection !== false;
+
+  const update = async (
+    body: Terms | { isAvailable: boolean } | { homeCollection: boolean }
+  ) => {
     setBusy(true);
     setError('');
 
@@ -148,6 +155,7 @@ function ServiceCard({
         <Text className="text-sm text-gray-600">
           {category}
           {service.isAvailable ? '' : ' · Unavailable'}
+          {offersHome ? (atHome ? ' · Home collection' : ' · Centre visit only') : ''}
         </Text>
       </View>
 
@@ -169,6 +177,17 @@ function ServiceCard({
           disabled={busy}
           onPress={() => update({ isAvailable: !service.isAvailable })}
         />
+        {offersHome && (
+          <Button
+            variant="link"
+            title={atHome ? 'Centre visit only' : 'Allow home collection'}
+            accessibilityLabel={
+              atHome ? `Make ${name} centre visit only` : `Allow home collection for ${name}`
+            }
+            disabled={busy}
+            onPress={() => update({ homeCollection: !atHome })}
+          />
+        )}
         {canRemove && (
           <Button
             variant="dangerLink"
@@ -316,6 +335,7 @@ function PartnerTests() {
             user={user}
             service={service}
             canRemove={shop.status !== 'approved'}
+            offersHome={shop.homeCollection}
             onUpdated={(updated) =>
               setServices((current) =>
                 current.map((item) => (item._id === updated._id ? updated : item))

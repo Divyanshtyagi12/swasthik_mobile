@@ -6,7 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/button';
 import { formatRupees } from '@/lib/format';
 import { googleDirectionsUrl, hasCoordinates } from '@/lib/geo/distance';
+import { homeCollectionBadge } from '@/lib/shops/homeVisit';
 import { discountedPrice } from '@/lib/shops/price';
+import { homeVisitOrDefault } from '@/types/homeVisit';
 import { useShopService } from '@/lib/shops/useShopService';
 
 function Stat({ label, children }: { label: string; children: ReactNode }) {
@@ -19,7 +21,11 @@ function Stat({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export default function ServiceScreen() {
-  const { shopId, serviceId } = useLocalSearchParams<{ shopId: string; serviceId: string }>();
+  const { shopId, serviceId, visit } = useLocalSearchParams<{
+    shopId: string;
+    serviceId: string;
+    visit?: string;
+  }>();
 
   const insets = useSafeAreaInsets();
 
@@ -100,6 +106,20 @@ export default function ServiceScreen() {
                 <Text className="mt-1 text-xl font-bold text-green-700">{discount}%</Text>
               </Stat>
             )}
+
+            {shop.homeCollection && (
+              <Stat label="Home collection">
+                {data.homeCollection === false ? (
+                  <Text className="mt-1 text-base font-semibold text-gray-900">
+                    Centre visit only
+                  </Text>
+                ) : (
+                  <Text className="mt-1 text-base font-semibold text-teal-700">
+                    🏠 {homeCollectionBadge(homeVisitOrDefault(shop.homeVisit))}
+                  </Text>
+                )}
+              </Stat>
+            )}
           </View>
 
           <Button
@@ -156,7 +176,7 @@ export default function ServiceScreen() {
             onPress={() =>
               router.push({
                 pathname: '/shops/[shopId]/services/[serviceId]/book',
-                params: { shopId, serviceId },
+                params: { shopId, serviceId, ...(visit ? { visit } : {}) },
               })
             }
           />

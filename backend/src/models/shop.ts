@@ -2,6 +2,7 @@ import mongoose, { Document, Schema } from "mongoose";
 
 import { registerModel } from "@/models/registerModel";
 
+import { HOME_SLOTS, type HomeVisit } from "@/types/homeVisit";
 import {
   BUSINESS_TYPES,
   BusinessType,
@@ -30,6 +31,9 @@ export interface IShop extends Document {
   licenceNumber?: string;
   accreditation?: string;
   homeCollection: boolean;
+  // Fee, days, times and area for home collection. Missing on centres
+  // that haven't set them: see DEFAULT_HOME_VISIT.
+  homeVisit?: HomeVisit;
 
   status: ShopStatus;
   reviewNote?: string;
@@ -116,6 +120,21 @@ const ShopSchema = new Schema<IShop>(
     homeCollection: {
       type: Boolean,
       default: false,
+    },
+
+    homeVisit: {
+      type: new Schema<HomeVisit>(
+        {
+          fee: { type: Number, min: 0, default: 0 },
+          freeAbove: { type: Number, min: 0, default: 0 },
+          days: [{ type: Number, min: 0, max: 6 }],
+          slots: [{ type: String, enum: HOME_SLOTS }],
+          perSlot: { type: Number, min: 1, default: 1 },
+          pincodes: [{ type: String, match: /^\d{6}$/ }],
+        },
+        { _id: false }
+      ),
+      default: undefined,
     },
 
     // Only "approved" shops are shown to customers.

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { SignedIn } from '@/components/auth/signed-in';
+import { HomeVisitDetails } from '@/components/shops/home-visit-details';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ErrorText, LoadStatus } from '@/components/ui/feedback';
@@ -44,6 +45,11 @@ function BookingCard({
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1 gap-1">
           <Text className="text-base font-semibold text-gray-900">{booking.serviceName}</Text>
+          {booking.packageTests?.length ? (
+            <Text className="text-sm text-gray-600">
+              Package: {booking.packageTests.join(', ')}
+            </Text>
+          ) : null}
           <Text className="text-sm text-gray-600">{booking.shopName}</Text>
           <Text className="text-sm text-gray-600">
             {formatDate(booking.appointmentDate, 'UTC')} at {formatTime(booking.startTime)}
@@ -60,6 +66,12 @@ function BookingCard({
           />
         </View>
       </View>
+
+      {booking.collectionType === 'home' && (
+        <View className="mt-2">
+          <HomeVisitDetails booking={booking} />
+        </View>
+      )}
 
       {booking.status === 'cancelled' && booking.cancelledBy === 'shop' && (
         <Text className="mt-2 text-sm text-red-700">

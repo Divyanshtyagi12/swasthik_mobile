@@ -56,6 +56,9 @@ export async function GET(request: Request, { params }: RouteParams) {
         issuedOn: booking.completedAt || booking.updatedAt,
         booking: {
           serviceName: booking.serviceName,
+          packageTests: booking.packageTests,
+          homeCollectionFee: booking.homeCollectionFee || 0,
+          collectionType: booking.collectionType || "centre",
           appointmentDate: booking.appointmentDate,
           startTime: booking.startTime,
           originalPrice: booking.originalPrice,

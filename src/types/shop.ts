@@ -1,5 +1,7 @@
 // Shared by the models and the browser, so nothing here may import mongoose.
 
+import type { HomeVisit } from './homeVisit';
+
 export const SHOP_STATUSES = [
   "draft",
   "pending",
@@ -86,6 +88,8 @@ export interface ShopDetails {
   licenceNumber?: string;
   accreditation?: string;
   homeCollection: boolean;
+  // Missing until the owner sets them. See DEFAULT_HOME_VISIT.
+  homeVisit?: HomeVisit;
 }
 
 export interface ShopOwnerSummary {
@@ -123,6 +127,8 @@ export interface ShopServiceRecord {
   durationMinutes: number;
   discountPercentage?: number;
   isAvailable: boolean;
+  // Whether the sample can be collected at home. Missing means yes.
+  homeCollection?: boolean;
 }
 
 export interface ShopDocumentRecord {

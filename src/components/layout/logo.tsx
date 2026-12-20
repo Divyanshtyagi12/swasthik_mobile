@@ -10,7 +10,7 @@ export function Logo() {
         Swasthik
       </Text>
       <Image
-        source={require('@/assets/images/swasthik-heart-in-hand.svg')}
+        source={require('@/assets/images/swasthik-heart-hand-logo.svg')}
         style={{ width: 33, height: 28 }}
         contentFit="contain"
         // The name beside it says the same.

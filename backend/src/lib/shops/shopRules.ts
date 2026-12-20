@@ -1,6 +1,11 @@
 import { z } from "zod";
 
 import { OWNER_EDITABLE } from "@/lib/shops/ownerEditable";
+import {
+  HOME_PER_SLOT_MAX,
+  HOME_PINCODES_MAX,
+  HOME_SLOTS,
+} from "@/types/homeVisit";
 import { BUSINESS_TYPES, ShopStatus } from "@/types/shop";
 
 /*
@@ -18,7 +23,7 @@ export const PUBLIC_SHOP_FILTER = {
  */
 
 export const PUBLIC_SHOP_FIELDS =
-  "name slug description phoneNumber email address homeCollection businessType";
+  "name slug description phoneNumber email address homeCollection homeVisit businessType";
 
 /*
  * Owners can change their details only before submitting,
@@ -155,8 +160,77 @@ export const shopServiceUpdateSchema = z
     durationMinutes: z.coerce.number().int().min(5).max(480),
     discountPercentage: z.coerce.number().min(0).max(100),
     isAvailable: z.boolean(),
+    homeCollection: z.boolean(),
   })
   .partial();
+
+/*
+ * Home collection settings. Owners can change these at any time, even
+ * after approval, so they can match the staff they have.
+ */
+
+export const homeVisitSchema = z.object({
+  enabled: z.boolean({ error: "Choose whether you offer home collection" }),
+
+  fee: z.coerce
+    .number({ error: "Enter the collection fee, or 0 for free" })
+    .min(0, "The fee can't be negative")
+    .max(2000, "The fee is too high"),
+
+  freeAbove: z.coerce
+    .number({ error: "Enter an amount, or 0" })
+    .min(0, "The amount can't be negative")
+    .max(100000, "The amount is too high"),
+
+  days: z
+    .array(z.number().int().min(0).max(6))
+    .min(1, "Choose at least one day")
+    .transform((days) => [...new Set(days)].sort()),
+
+  slots: z
+    .array(z.enum(HOME_SLOTS, { error: "Choose times from the list" }))
+    .min(1, "Choose at least one time")
+    .transform((slots) => HOME_SLOTS.filter((slot) => slots.includes(slot))),
+
+  perSlot: z.coerce
+    .number({ error: "Enter how many homes you can visit at a time" })
+    .int("Enter a whole number")
+    .min(1, "At least 1 home at a time")
+    .max(HOME_PER_SLOT_MAX, `At most ${HOME_PER_SLOT_MAX} homes at a time`),
+
+  // Typed as "250001, 250002".
+  pincodes: z
+    .string()
+    .transform((text) => [...new Set(text.split(/[\s,]+/).filter(Boolean))])
+    .pipe(
+      z
+        .array(z.string().regex(/^\d{6}$/, "Each PIN code must be 6 digits"))
+        .max(HOME_PINCODES_MAX, `At most ${HOME_PINCODES_MAX} PIN codes`)
+    ),
+});
+
+/*
+ * Where the collector goes, for a home collection booking.
+ */
+
+export const homeAddressSchema = z.object({
+  addressLine: requiredText("House and street", 200),
+  landmark: optionalText(100),
+  pincode: z
+    .string({ error: "PIN code is required" })
+    .trim()
+    .regex(/^\d{6}$/, "PIN code must be 6 digits"),
+  phoneNumber: z
+    .string({ error: "Phone number is required" })
+    .trim()
+    .transform((value) => value.replace(/[\s-]/g, ""))
+    .pipe(
+      z
+        .string()
+        .regex(/^(\+91)?[6-9]\d{9}$/, "Enter a valid 10-digit mobile number")
+    )
+    .transform((value) => (value.startsWith("+91") ? value : `+91${value}`)),
+});
 
 export function firstIssue(error: z.ZodError) {
   return error.issues[0]?.message || "Invalid input";

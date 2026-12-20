@@ -11,13 +11,30 @@ export type AppointmentStatus =
 export interface IAppointment extends Document {
   userId: mongoose.Types.ObjectId;
   shopId: mongoose.Types.ObjectId;
-  serviceId: mongoose.Types.ObjectId;
+  // A booking is for one test (serviceId) or one package (packageId).
+  serviceId?: mongoose.Types.ObjectId;
+  packageId?: mongoose.Types.ObjectId;
   appointmentDate: Date;
   startTime: string;
   endTime: string;
 
+  // The test's name, or the package's name.
   serviceName: string;
   shopName: string;
+  // For a package: the names of the tests in it, as booked.
+  packageTests?: string[];
+
+  // "home": a collector visits homeAddress. Older bookings have no value
+  // and were all at the centre.
+  collectionType?: "centre" | "home";
+  homeAddress?: {
+    addressLine: string;
+    landmark?: string;
+    pincode: string;
+    phoneNumber: string;
+  };
+  // Included in finalPrice.
+  homeCollectionFee?: number;
 
   originalPrice: number;
   discountPercentage: number;
@@ -54,7 +71,15 @@ const AppointmentSchema = new Schema<IAppointment>(
     serviceId: {
       type: Schema.Types.ObjectId,
       ref: "Service",
-      required: true,
+      required: function (this: IAppointment) {
+        return !this.packageId;
+      },
+      index: true,
+    },
+
+    packageId: {
+      type: Schema.Types.ObjectId,
+      ref: "Package",
       index: true,
     },
 
@@ -89,6 +114,38 @@ const AppointmentSchema = new Schema<IAppointment>(
     shopName: {
       type: String,
       required: true,
+    },
+
+    packageTests: {
+      type: [String],
+      default: undefined,
+    },
+
+    collectionType: {
+      type: String,
+      enum: ["centre", "home"],
+      default: "centre",
+    },
+
+    homeAddress: {
+      type: new Schema(
+        {
+          addressLine: { type: String, required: true, trim: true },
+          landmark: { type: String, trim: true },
+          pincode: { type: String, required: true, match: /^\d{6}$/ },
+          phoneNumber: { type: String, required: true, trim: true },
+        },
+        { _id: false }
+      ),
+      required: function (this: IAppointment) {
+        return this.collectionType === "home";
+      },
+    },
+
+    homeCollectionFee: {
+      type: Number,
+      min: 0,
+      default: 0,
     },
 
     originalPrice: {

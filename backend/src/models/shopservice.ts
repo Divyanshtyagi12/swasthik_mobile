@@ -13,6 +13,10 @@ export interface IShopService extends Document {
 
   isAvailable: boolean;
 
+  // Whether the sample can be collected at home. Off for scans, X-rays
+  // and anything needing the centre's machines.
+  homeCollection: boolean;
+
   discountPercentage?: number;
 
   createdAt: Date;
@@ -53,6 +57,11 @@ const ShopServiceSchema = new Schema<IShopService>(
     },
 
     isAvailable: {
+      type: Boolean,
+      default: true,
+    },
+
+    homeCollection: {
       type: Boolean,
       default: true,
     },

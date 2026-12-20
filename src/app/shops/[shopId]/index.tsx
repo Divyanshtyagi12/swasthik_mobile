@@ -4,13 +4,21 @@ import { type ReactNode, useState } from 'react';
 import { Linking, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PackageCard } from '@/components/shops/package-card';
 import { ServiceRow } from '@/components/shops/shop-card';
 import { Button } from '@/components/ui/button';
 import { Chips } from '@/components/ui/chips';
 import { Bone, Pulse } from '@/components/ui/skeleton';
 import { distanceKm, formatDistance, googleDirectionsUrl, hasCoordinates } from '@/lib/geo/distance';
 import { useCustomerLocation } from '@/lib/geo/useCustomerLocation';
+import {
+  describeDays,
+  describeHomeFee,
+  describeHours,
+  homeCollectionBadge,
+} from '@/lib/shops/homeVisit';
 import { useShopProfile } from '@/lib/shops/useShopProfile';
+import { homeVisitOrDefault, servedPincodes } from '@/types/homeVisit';
 import { ShopProfile } from '@/types/publicShop';
 import { BUSINESS_TYPE_LABELS } from '@/types/shop';
 
@@ -140,6 +148,13 @@ function Profile({ shop }: { shop: ShopProfile }) {
       ? shop.services
       : shop.services.filter((s) => s.serviceId.category === category);
 
+  const packages = shop.packages ?? [];
+
+  const homeVisit = homeVisitOrDefault(shop.homeVisit);
+
+  // Tests that need the centre's machines, such as scans.
+  const centreOnly = shop.services.filter((service) => service.homeCollection === false);
+
   const fullAddress = `${address.addressLine}, ${address.city}, ${address.state} - ${address.pincode}`;
 
   const share = () =>
@@ -180,9 +195,19 @@ function Profile({ shop }: { shop: ShopProfile }) {
               </Text>
             </View>
 
+            {packages.length > 0 && (
+              <View className="rounded-full bg-orange-50 px-3 py-1">
+                <Text className="text-xs font-medium text-orange-700">
+                  {packages.length} {packages.length === 1 ? 'offer' : 'offers'}
+                </Text>
+              </View>
+            )}
+
             {shop.homeCollection && (
-              <View className="rounded-full bg-green-50 px-3 py-1">
-                <Text className="text-xs font-medium text-green-700">Home sample collection</Text>
+              <View className="rounded-full bg-teal-50 px-3 py-1">
+                <Text className="text-xs font-medium text-teal-800">
+                  🏠 {homeCollectionBadge(homeVisit)}
+                </Text>
               </View>
             )}
           </View>
@@ -217,6 +242,43 @@ function Profile({ shop }: { shop: ShopProfile }) {
           <Text className="text-base leading-6 text-gray-700">{shop.description}</Text>
         </Section>
       ) : null}
+
+      {shop.homeCollection && (
+        <Section title="Home sample collection">
+          <Text className="mb-3 text-base text-gray-700">
+            A collector from {shop.name} visits your home to take the sample. Choose &quot;Home
+            sample collection&quot; when you book.
+          </Text>
+
+          <View className="gap-2">
+            <ContactRow icon={{ ios: 'indianrupeesign.circle', android: 'currency_rupee', web: 'currency_rupee' }}>
+              Collection fee: {describeHomeFee(homeVisit)}
+            </ContactRow>
+            <ContactRow icon={{ ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }}>
+              {describeDays(homeVisit.days)}, {describeHours(homeVisit.slots)}
+            </ContactRow>
+            <ContactRow icon={{ ios: 'mappin.and.ellipse', android: 'location_on', web: 'location_on' }}>
+              PIN codes covered: {servedPincodes(homeVisit, address.pincode).join(', ')}
+            </ContactRow>
+          </View>
+
+          {centreOnly.length > 0 && (
+            <Text className="mt-3 text-sm text-gray-600">
+              Needs a centre visit: {centreOnly.map((service) => service.serviceId.name).join(', ')}
+            </Text>
+          )}
+        </Section>
+      )}
+
+      {packages.length > 0 && (
+        <Section title="Packages & offers">
+          <View className="gap-3">
+            {packages.map((pkg) => (
+              <PackageCard key={pkg._id} pkg={pkg} shopName={shop.name} />
+            ))}
+          </View>
+        </Section>
+      )}
 
       <Section title="Tests and prices">
         {shop.services.length === 0 ? (

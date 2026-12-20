@@ -1,3 +1,5 @@
+import type { HomeVisit } from '@/types/homeVisit';
+import type { PublicPackage } from '@/types/package';
 import { BusinessType, CatalogueService, ShopAddress } from '@/types/shop';
 
 /*
@@ -10,6 +12,8 @@ export interface PublicShopService {
   price: number;
   durationMinutes: number;
   discountPercentage?: number;
+  // Whether the sample can be collected at home. Missing means yes.
+  homeCollection?: boolean;
   serviceId: CatalogueService;
 }
 
@@ -20,10 +24,15 @@ export interface PublicShop {
   description?: string;
   phoneNumber: string;
   address: ShopAddress;
+  // Whether the centre offers home sample collection, and its terms.
+  homeCollection?: boolean;
+  homeVisit?: HomeVisit;
   services: PublicShopService[];
   // Only when the customer has shared their location and the shop has
   // a map pin.
   distanceKm: number | null;
+  // How many packages the centre has on offer.
+  offerCount?: number;
 }
 
 export interface ShopsResponse {
@@ -32,10 +41,10 @@ export interface ShopsResponse {
 }
 
 // GET /api/shops/[shopId]: one centre, for its profile page.
-export interface ShopProfile extends Omit<PublicShop, 'distanceKm'> {
+export interface ShopProfile extends Omit<PublicShop, 'distanceKm' | 'offerCount'> {
+  packages?: PublicPackage[];
   email?: string;
   businessType?: BusinessType;
-  homeCollection?: boolean;
 }
 
 export interface ShopProfileResponse {

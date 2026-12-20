@@ -48,17 +48,20 @@ function MonthButton({
 }
 
 // One month at a time. Dates are YYYY-MM-DD; min and max are included.
+// isClosed rules out other days, such as weekdays a service isn't offered.
 export function Calendar({
   value,
   onChange,
   min = '1900-01-01',
   max = '2999-12-31',
+  isClosed,
   initialDate,
 }: {
   value: string;
   onChange: (date: string) => void;
   min?: string;
   max?: string;
+  isClosed?: (date: string) => boolean;
   // Which month to open on when nothing is chosen.
   initialDate: string;
 }) {
@@ -111,7 +114,7 @@ export function Calendar({
           }
 
           const date = `${month}-${pad(day)}`;
-          const disabled = date < min || date > max;
+          const disabled = date < min || date > max || Boolean(isClosed?.(date));
           const selected = date === value;
 
           return (

@@ -9,17 +9,22 @@ import { hasAppointmentStarted } from '@/lib/appointments/hasAppointmentStarted'
 import { TIME_SLOTS } from '@/lib/appointments/timeSlots';
 import { formatTime } from '@/lib/format';
 
-// Give it a key with the date, so each date starts fresh.
+// Give it a key with the date, so each date starts fresh. For home
+// collection, pass atHome and the centre's home visit times as slots.
 export function TimeSlots({
   shopId,
   date,
   value,
   onChange,
+  atHome = false,
+  slots = TIME_SLOTS,
 }: {
   shopId: string;
   date: string;
   value: string;
   onChange: (time: string) => void;
+  atHome?: boolean;
+  slots?: readonly string[];
 }) {
   const [bookedTimes, setBookedTimes] = useState<string[] | null>(null);
   const [error, setError] = useState('');
@@ -34,7 +39,7 @@ export function TimeSlots({
 
     try {
       const result = await apiFetch<{ bookedTimes: string[] }>(
-        `/api/shops/${encodeURIComponent(shopId)}/booked-times?date=${date}`
+        `/api/shops/${encodeURIComponent(shopId)}/booked-times?date=${date}${atHome ? '&type=home' : ''}`
       );
 
       times = result.bookedTimes;
@@ -52,7 +57,7 @@ export function TimeSlots({
     } else {
       setError('Unable to load time slots.');
     }
-  }, [shopId, date]);
+  }, [shopId, date, atHome]);
 
   // Also runs on coming back from the confirm screen, where a slot may have
   // turned out to be taken.
@@ -89,7 +94,7 @@ export function TimeSlots({
   const isOpen = (time: string) =>
     !bookedTimes.includes(time) && !hasAppointmentStarted(date, time);
 
-  if (!TIME_SLOTS.some(isOpen)) {
+  if (!slots.some(isOpen)) {
     return (
       <Text className="text-sm text-gray-600">
         No time slots are left on this day. Please choose another date.
@@ -99,7 +104,7 @@ export function TimeSlots({
 
   return (
     <View role="radiogroup" className="flex-row flex-wrap gap-3">
-      {TIME_SLOTS.map((time) => {
+      {slots.map((time) => {
         const open = isOpen(time);
         const selected = open && time === value;
 

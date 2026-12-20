@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
-import { ownerScreen } from '@/components/partner/partner-provider';
+import { HomeCollectionSettings } from '@/components/partner/home-collection-settings';
+import { ownerScreen, useOwnerShop } from '@/components/partner/partner-provider';
 import { Page } from '@/components/ui/page';
 import { PageHeading, Section } from '@/components/ui/section';
 
@@ -10,10 +11,11 @@ const PLANNED = [
   'Break time',
   'Appointment slot length',
   'Holidays and closed dates',
-  'Home sample collection hours',
 ];
 
 function PartnerAvailability() {
+  const { shop } = useOwnerShop();
+
   return (
     <Page>
       <PageHeading
@@ -21,7 +23,15 @@ function PartnerAvailability() {
         description="Manage when customers can book appointments at your centre."
       />
 
-      <Section title="Coming soon">
+      {shop.status === 'suspended' ? (
+        <Text className="text-sm text-gray-600">
+          Home collection can&apos;t be changed while your centre is suspended.
+        </Text>
+      ) : (
+        <HomeCollectionSettings />
+      )}
+
+      <Section title="Centre visit hours: coming soon">
         <Text className="text-sm text-gray-700">
           You&apos;ll soon be able to set your own booking slots here. Until then, customers can
           choose from Swasthik&apos;s standard time slots, 9:00 AM to 5:00 PM.

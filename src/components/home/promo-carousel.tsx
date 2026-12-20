@@ -20,7 +20,7 @@ import { useReducedMotion } from 'react-native-reanimated';
  * through them; wide screens show them all side by side.
  */
 
-type Action = 'find-test' | 'compare' | 'records' | 'checkup';
+type Action = 'find-test' | 'home' | 'compare' | 'records' | 'checkup';
 
 interface Slide {
   title: string;
@@ -44,6 +44,16 @@ const SLIDES: Slide[] = [
     cardClass: 'border-blue-100 bg-blue-50',
     titleClass: 'text-blue-900',
     buttonClass: 'bg-blue-600',
+  },
+  {
+    title: 'Tests at your doorstep',
+    text: 'Get your sample collected at home. No travel, no queue.',
+    button: 'See who collects',
+    image: require('@/assets/images/promo-home-collection.svg'),
+    action: 'home',
+    cardClass: 'border-orange-100 bg-orange-50',
+    titleClass: 'text-orange-900',
+    buttonClass: 'bg-orange-700',
   },
   {
     title: 'Compare and save',
@@ -77,7 +87,7 @@ const SLIDES: Slide[] = [
   },
 ];
 
-// The test slide 4 searches for. It's one of the popular tests.
+// What the checkup slide searches for. It's one of the popular tests.
 const CHECKUP_SEARCH = 'Health Checkup';
 
 const AUTOPLAY_MS = 8000;
@@ -88,16 +98,27 @@ const WIDE = 768;
 export function PromoCarousel({
   onFindTest,
   onSearch,
+  homeCollection,
+  onHomeCollection,
 }: {
   onFindTest: () => void;
   onSearch: (text: string) => void;
+  // Some centre offers home collection. Without one, its slide is left
+  // out, so the app never promotes something that can't be booked.
+  homeCollection: boolean;
+  onHomeCollection: () => void;
 }) {
   const { width: screenWidth } = useWindowDimensions();
+
+  const slides = homeCollection ? SLIDES : SLIDES.filter((slide) => slide.action !== 'home');
 
   const act = (action: Action) => {
     switch (action) {
       case 'find-test':
         onFindTest();
+        break;
+      case 'home':
+        onHomeCollection();
         break;
       case 'compare':
         router.push('/compare');
@@ -113,23 +134,25 @@ export function PromoCarousel({
   };
 
   if (screenWidth >= WIDE) {
-    const columns = screenWidth >= 1024 ? 4 : 2;
+    // All in one row on big screens.
+    const columns = screenWidth >= 1024 ? slides.length : 2;
 
     return (
       <View className="-m-1.5 flex-row flex-wrap">
-        {SLIDES.map((slide) => (
+        {slides.map((slide) => (
           <View key={slide.title} style={{ width: `${100 / columns}%` }} className="p-1.5">
-            <SlideCard slide={slide} compact={columns === 4} onPress={() => act(slide.action)} />
+            <SlideCard slide={slide} compact={columns > 2} onPress={() => act(slide.action)} />
           </View>
         ))}
       </View>
     );
   }
 
-  return <Swiper onAction={act} />;
+  // A new key when a slide comes or goes, so it starts again on slide 1.
+  return <Swiper key={slides.length} slides={slides} onAction={act} />;
 }
 
-function Swiper({ onAction }: { onAction: (action: Action) => void }) {
+function Swiper({ slides, onAction }: { slides: Slide[]; onAction: (action: Action) => void }) {
   const listRef = useRef<FlatList<Slide>>(null);
   const indexRef = useRef(0);
 
@@ -172,18 +195,18 @@ function Swiper({ onAction }: { onAction: (action: Action) => void }) {
 
       const timer = setInterval(() => {
         listRef.current?.scrollToOffset({
-          offset: ((indexRef.current + 1) % SLIDES.length) * width,
+          offset: ((indexRef.current + 1) % slides.length) * width,
           animated: true,
         });
       }, AUTOPLAY_MS);
 
       return () => clearInterval(timer);
-    }, [autoplay, width])
+    }, [autoplay, width, slides.length])
   );
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const current = Math.min(
-      SLIDES.length - 1,
+      slides.length - 1,
       Math.max(0, Math.round(event.nativeEvent.contentOffset.x / width))
     );
 
@@ -201,7 +224,7 @@ function Swiper({ onAction }: { onAction: (action: Action) => void }) {
         {width > 0 && (
           <FlatList
             ref={listRef}
-            data={SLIDES}
+            data={slides}
             keyExtractor={(slide) => slide.title}
             horizontal
             pagingEnabled
@@ -220,11 +243,11 @@ function Swiper({ onAction }: { onAction: (action: Action) => void }) {
       </View>
 
       <View className="flex-row justify-center">
-        {SLIDES.map((slide, i) => (
+        {slides.map((slide, i) => (
           <Pressable
             key={slide.title}
             role="button"
-            accessibilityLabel={`Slide ${i + 1} of ${SLIDES.length}: ${slide.title}`}
+            accessibilityLabel={`Slide ${i + 1} of ${slides.length}: ${slide.title}`}
             accessibilityState={{ selected: i === index }}
             onPress={() => {
               setTouched(true);

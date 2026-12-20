@@ -2,8 +2,10 @@ import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 
 import { connectDB } from "@/lib/mongodb/connection";
+import { LIVE_PACKAGE_FILTER, publicPackages } from "@/lib/packages/packageRules";
 import { PUBLIC_SHOP_FIELDS, PUBLIC_SHOP_FILTER } from "@/lib/shops/shopRules";
 
+import Package from "@/models/package";
 import Shop from "@/models/shop";
 import Service from "@/models/service";
 import ShopService from "@/models/shopservice";
@@ -15,7 +17,8 @@ interface RouteParams {
 }
 
 /*
- * GET: one approved shop, for its profile page, with the tests it offers.
+ * GET: one approved shop, for its profile page, with the tests and
+ * packages it offers.
  * shopId may be the shop's id or its slug, so links can be readable.
  */
 
@@ -54,12 +57,18 @@ export async function GET(request: Request, { params }: RouteParams) {
       })
       .lean();
 
+    const packages = await Package.find({
+      shopId: shop._id,
+      ...LIVE_PACKAGE_FILTER,
+    }).lean();
+
     return NextResponse.json({
       success: true,
       shop: {
         ...shop,
         // A test removed from the catalogue comes back without its details.
         services: services.filter((service) => service.serviceId),
+        packages: publicPackages(packages, services),
       },
     });
   } catch (error) {

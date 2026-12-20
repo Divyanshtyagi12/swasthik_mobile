@@ -34,6 +34,14 @@ export default function RootLayout() {
           name="shops/[shopId]/services/[serviceId]/book/confirm"
           options={{ title: 'Confirm appointment' }}
         />
+        <Stack.Screen
+          name="shops/[shopId]/packages/[packageId]/book/index"
+          options={{ title: 'Book package' }}
+        />
+        <Stack.Screen
+          name="shops/[shopId]/packages/[packageId]/book/confirm"
+          options={{ title: 'Confirm package' }}
+        />
         <Stack.Screen name="records/invoices/[appointmentId]" options={{ title: 'Invoice' }} />
         <Stack.Screen name="partner" options={{ title: 'Partner' }} />
         <Stack.Screen name="admin" options={{ title: 'Admin panel' }} />

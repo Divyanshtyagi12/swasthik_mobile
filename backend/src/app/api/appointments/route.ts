@@ -1,8 +1,20 @@
+import mongoose from "mongoose";
 import { after, NextResponse } from "next/server";
 
 import { connectDB } from "@/lib/mongodb/connection";
 import { sendBookingReceived } from "@/lib/email/bookingEmails";
-import { PUBLIC_SHOP_FILTER } from "@/lib/shops/shopRules";
+import { LIVE_PACKAGE_FILTER, pricePackage } from "@/lib/packages/packageRules";
+import {
+  firstIssue,
+  homeAddressSchema,
+  PUBLIC_SHOP_FILTER,
+} from "@/lib/shops/shopRules";
+import {
+  homeVisitFee,
+  homeVisitOrDefault,
+  servedPincodes,
+  weekdayOf,
+} from "@/types/homeVisit";
 
 import { adminAuth } from "@/lib/firebase/admin";
 import { getCurrentUser } from "@/lib/auth/getCurrentUser";
@@ -11,13 +23,19 @@ import User from "@/models/user";
 import Shop from "@/models/shop";
 import Service from "@/models/service";
 import ShopService from "@/models/shopservice";
-import Appointment from "@/models/Appointment";
+import Appointment, { type AppointmentStatus } from "@/models/Appointment";
+import Package from "@/models/package";
 
+// Send serviceId to book one test, or packageId to book a package.
 interface AppointmentRequest {
   shopId: string;
-  serviceId: string;
+  serviceId?: string;
+  packageId?: string;
   appointmentDate: string;
   startTime: string;
+  // "home" sends a collector to homeAddress. Default "centre".
+  collectionType?: "centre" | "home";
+  homeAddress?: unknown;
 }
 
 function addMinutesToTime(
@@ -34,6 +52,96 @@ function addMinutesToTime(
   date.setMilliseconds(0);
 
   return date.toTimeString().slice(0, 5);
+}
+
+/*
+ * What is being booked, priced on the SERVER from the centre's current
+ * prices. Returns a message for the customer if it can't be booked.
+ */
+
+async function findBookingItem(
+  shopId: mongoose.Types.ObjectId,
+  appointmentDate: string,
+  serviceId?: string,
+  packageId?: string
+) {
+  if (packageId) {
+    const pkg = mongoose.isValidObjectId(packageId)
+      ? await Package.findOne({ _id: packageId, shopId, ...LIVE_PACKAGE_FILTER }).lean()
+      : null;
+
+    if (!pkg) {
+      return { error: "This package is no longer on offer" };
+    }
+
+    const shopServices = await ShopService.find({ shopId, isAvailable: true })
+      .populate({ path: "serviceId", model: Service })
+      .lean();
+
+    const priced = pricePackage(pkg, shopServices);
+
+    if (priced.problem) {
+      return { error: "This package is no longer on offer" };
+    }
+
+    // Booked on or before the offer's last day (both are YYYY-MM-DD).
+    if (pkg.validUntil && appointmentDate.slice(0, 10) > pkg.validUntil.toISOString().slice(0, 10)) {
+      return {
+        error: "This offer ends before that date. Choose an earlier date.",
+      };
+    }
+
+    return {
+      item: {
+        packageId: pkg._id,
+        serviceName: pkg.name,
+        packageTests: priced.tests.map((test) => test.name),
+        // The tests' prices added up, so the invoice shows the saving.
+        originalPrice: priced.separatePrice,
+        discountPercentage: Math.min(
+          Math.max(Math.round((priced.saving / priced.separatePrice) * 100), 0),
+          100
+        ),
+        finalPrice: pkg.price,
+        durationMinutes: priced.durationMinutes,
+        homeCollection: priced.tests.every((test) => test.homeCollection),
+      },
+    };
+  }
+
+  const service = mongoose.isValidObjectId(serviceId)
+    ? await Service.findOne({ _id: serviceId, isActive: true })
+    : null;
+
+  if (!service) {
+    return { error: "Service not found" };
+  }
+
+  const shopService = await ShopService.findOne({
+    shopId,
+    serviceId: service._id,
+    isAvailable: true,
+  });
+
+  if (!shopService) {
+    return { error: "This service is not available at this shop" };
+  }
+
+  const originalPrice = shopService.price;
+
+  const discountPercentage = shopService.discountPercentage || 0;
+
+  return {
+    item: {
+      serviceId: service._id,
+      serviceName: service.name,
+      originalPrice,
+      discountPercentage,
+      finalPrice: originalPrice - (originalPrice * discountPercentage) / 100,
+      durationMinutes: shopService.durationMinutes,
+      homeCollection: shopService.homeCollection !== false,
+    },
+  };
 }
 
 export async function GET() {
@@ -118,13 +226,17 @@ export async function POST(request: Request) {
     const {
       shopId,
       serviceId,
+      packageId,
       appointmentDate,
       startTime,
+      collectionType = "centre",
     } = body;
+
+    const atHome = collectionType === "home";
 
     if (
       !shopId ||
-      !serviceId ||
+      (!serviceId && !packageId) ||
       !appointmentDate ||
       !startTime
     ) {
@@ -132,7 +244,7 @@ export async function POST(request: Request) {
         {
           success: false,
           message:
-            "shopId, serviceId, appointmentDate and startTime are required",
+            "shopId, serviceId or packageId, appointmentDate and startTime are required",
         },
         { status: 400 }
       );
@@ -183,83 +295,117 @@ export async function POST(request: Request) {
     }
 
     /*
-     * 7. Find service
+     * 7. Find the test or package and price it
      */
 
-    const service = await Service.findOne({
-      _id: serviceId,
-      isActive: true,
-    });
-
-    if (!service) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Service not found",
-        },
-        { status: 404 }
-      );
-    }
-
-    /*
-     * 8. Find shop-specific service
-     */
-
-    const shopService =
-      await ShopService.findOne({
-        shopId: shop._id,
-        serviceId: service._id,
-        isAvailable: true,
-      });
-
-    if (!shopService) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "This service is not available at this shop",
-        },
-        { status: 404 }
-      );
-    }
-
-    /*
-     * 9. Calculate price on SERVER
-     */
-
-    const originalPrice = shopService.price;
-
-    const discountPercentage =
-      shopService.discountPercentage || 0;
-
-    const finalPrice =
-      originalPrice -
-      (originalPrice * discountPercentage) / 100;
-
-    /*
-     * 10. Calculate end time
-     */
-
-    const endTime = addMinutesToTime(
-      startTime,
-      shopService.durationMinutes
+    const found = await findBookingItem(
+      shop._id,
+      appointmentDate,
+      serviceId,
+      packageId
     );
 
+    if ("error" in found) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: found.error,
+        },
+        { status: 404 }
+      );
+    }
+
+    const { durationMinutes, homeCollection, ...item } = found.item;
+
     /*
-     * 11. Check whether slot is already booked
+     * 8. Calculate end time
      */
 
-    const existingAppointment =
-      await Appointment.findOne({
-        shopId: shop._id,
-        appointmentDate: new Date(appointmentDate),
-        startTime,
-        status: {
-          $in: ["pending", "confirmed"],
-        },
-      });
+    const endTime = addMinutesToTime(startTime, durationMinutes);
 
-    if (existingAppointment) {
+    /*
+     * 9. For home collection: check the centre offers it for this test,
+     * day, time and PIN code, and work out the fee.
+     */
+
+    const homeVisit = homeVisitOrDefault(shop.homeVisit);
+
+    let homeAddress = undefined;
+    let homeCollectionFee = 0;
+
+    if (atHome) {
+      const problem = !shop.homeCollection
+        ? "This centre doesn't offer home collection"
+        : !homeCollection
+          ? "This test needs a visit to the centre"
+          : !homeVisit.days.includes(weekdayOf(appointmentDate))
+            ? "The centre doesn't collect at home on that day"
+            : !homeVisit.slots.includes(startTime)
+              ? "Choose one of the centre's home collection times"
+              : null;
+
+      if (problem) {
+        return NextResponse.json(
+          { success: false, message: problem },
+          { status: 400 }
+        );
+      }
+
+      const parsed = homeAddressSchema.safeParse(body.homeAddress);
+
+      if (!parsed.success) {
+        return NextResponse.json(
+          { success: false, message: firstIssue(parsed.error) },
+          { status: 400 }
+        );
+      }
+
+      if (
+        !servedPincodes(homeVisit, shop.address.pincode).includes(
+          parsed.data.pincode
+        )
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: `This centre doesn't collect in PIN code ${parsed.data.pincode} yet`,
+          },
+          { status: 400 }
+        );
+      }
+
+      homeAddress = parsed.data;
+      homeCollectionFee = homeVisitFee(homeVisit, item.finalPrice);
+    }
+
+    /*
+     * 10. Check whether the slot is free. Centre visits take one booking
+     * per time; home collection takes as many as the centre has
+     * collectors (perSlot). One doesn't use up the other.
+     */
+
+    const sameSlot = {
+      shopId: shop._id,
+      appointmentDate: new Date(appointmentDate),
+      startTime,
+      status: {
+        $in: ["pending", "confirmed"] as AppointmentStatus[],
+      },
+    };
+
+    const taken = atHome
+      ? (await Appointment.countDocuments({
+          ...sameSlot,
+          collectionType: "home",
+        })) >= homeVisit.perSlot
+      : Boolean(
+          await Appointment.exists({
+            ...sameSlot,
+            collectionType: { $ne: "home" },
+          })
+        );
+
+    if (taken) {
       return NextResponse.json(
         {
           success: false,
@@ -270,7 +416,7 @@ export async function POST(request: Request) {
     }
 
     /*
-     * 12. Create appointment
+     * 11. Create appointment
      */
 
     const appointment =
@@ -279,7 +425,18 @@ export async function POST(request: Request) {
 
         shopId: shop._id,
 
-        serviceId: service._id,
+        // serviceId or packageId, serviceName, packageTests and prices.
+        ...item,
+
+        collectionType,
+
+        homeAddress,
+
+        homeCollectionFee,
+
+        // The tests and the collection fee.
+        finalPrice:
+          Math.round((item.finalPrice + homeCollectionFee) * 100) / 100,
 
         appointmentDate:
           new Date(appointmentDate),
@@ -288,21 +445,13 @@ export async function POST(request: Request) {
 
         endTime,
 
-        serviceName: service.name,
-
         shopName: shop.name,
-
-        originalPrice,
-
-        discountPercentage,
-
-        finalPrice,
 
         status: "pending",
       });
 
     /*
-     * 13. Email the customer after responding.
+     * 12. Email the customer after responding.
      *
      * Phone login accounts have no email address.
      */
@@ -314,19 +463,20 @@ export async function POST(request: Request) {
         sendBookingReceived({
           to: customerEmail,
           customerName: user.name,
-          serviceName: service.name,
+          serviceName: item.serviceName,
           shopName: shop.name,
           shopPhoneNumber: shop.phoneNumber,
           shopAddress: shop.address,
+          homeAddress,
           appointmentDate: appointment.appointmentDate,
           startTime,
-          finalPrice,
+          finalPrice: appointment.finalPrice,
         })
       );
     }
 
     /*
-     * 14. Return appointment
+     * 13. Return appointment
      */
 
     return NextResponse.json(

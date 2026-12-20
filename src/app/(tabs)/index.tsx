@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ConcernGrid } from '@/components/home/concern-grid';
+import { HomeCollectionFilter } from '@/components/home/home-collection-filter';
 import { PromoCarousel } from '@/components/home/promo-carousel';
 import { LocationBar } from '@/components/shops/location-bar';
 import { ShopCard, ShopCardSkeleton } from '@/components/shops/shop-card';
@@ -22,6 +23,7 @@ import { Pulse } from '@/components/ui/skeleton';
 import { type Concern, concernsIn } from '@/lib/catalogue/concerns';
 import { useCustomerLocation } from '@/lib/geo/useCustomerLocation';
 import { useShopSearch } from '@/lib/shops/useShopSearch';
+import { PublicShop } from '@/types/publicShop';
 
 // Wider than this, the popular tests wrap instead of scrolling sideways.
 const WIDE = 768;
@@ -40,6 +42,11 @@ export default function HomeScreen() {
   const [searchedFor, setSearchedFor] = useState('');
 
   const searchBox = useRef<TextInputInstance>(null);
+
+  const list = useRef<FlatList<PublicShop>>(null);
+
+  // Where the home collection filter sits in the list, to scroll to it.
+  const filterY = useRef(0);
 
   const {
     ready,
@@ -63,7 +70,22 @@ export default function HomeScreen() {
     setSearchedFor(text.trim());
   };
 
-  const shops = results?.shops ?? [];
+  // Only centres with home collection, and only tests they collect at home.
+  const [homeOnly, setHomeOnly] = useState(false);
+
+  const allShops = results?.shops ?? [];
+
+  const homeCentres = allShops.filter((shop) => shop.homeCollection).length;
+
+  const shops = homeOnly
+    ? allShops.flatMap((shop) => {
+        const services = shop.homeCollection
+          ? shop.services.filter((service) => service.homeCollection !== false)
+          : [];
+
+        return services.length > 0 ? [{ ...shop, services }] : [];
+      })
+    : allShops;
   const popular = results?.popular ?? [];
   const resultsFor = results?.query ?? '';
 
@@ -136,7 +158,15 @@ export default function HomeScreen() {
 
       {/* Hidden while searching, so the results come first. */}
       {!searching && (
-        <PromoCarousel onFindTest={() => searchBox.current?.focus()} onSearch={search} />
+        <PromoCarousel
+          onFindTest={() => searchBox.current?.focus()}
+          onSearch={search}
+          homeCollection={homeCentres > 0}
+          onHomeCollection={() => {
+            setHomeOnly(true);
+            list.current?.scrollToOffset({ offset: filterY.current, animated: true });
+          }}
+        />
       )}
 
       {!searching && <ConcernGrid concerns={concerns} />}
@@ -158,6 +188,15 @@ export default function HomeScreen() {
               {popularChips}
             </ScrollView>
           )}
+        </View>
+      )}
+
+      {(homeCentres > 0 || homeOnly) && (
+        <View
+          onLayout={(event) => {
+            filterY.current = event.nativeEvent.layout.y;
+          }}>
+          <HomeCollectionFilter value={homeOnly} onChange={setHomeOnly} centres={homeCentres} />
         </View>
       )}
 
@@ -209,7 +248,17 @@ export default function HomeScreen() {
   } else if (error === '' && !updating) {
     empty = (
       <View className="mx-3 items-center rounded-xl bg-white p-8 shadow-sm">
-        {resultsFor ? (
+        {homeOnly && allShops.length > 0 ? (
+          <>
+            <Text className="text-center text-base font-semibold text-gray-900">
+              No home collection {resultsFor ? `for "${resultsFor}"` : 'yet'}
+            </Text>
+            <Text className="mb-4 mt-1 text-center text-sm text-gray-600">
+              These tests need a visit to the centre.
+            </Text>
+            <Button title="Show centre visits too" onPress={() => setHomeOnly(false)} />
+          </>
+        ) : resultsFor ? (
           <>
             <Text className="text-center text-base font-semibold text-gray-900">
               No tests or centres match &quot;{resultsFor}&quot;
@@ -231,6 +280,7 @@ export default function HomeScreen() {
 
   return (
     <FlatList
+      ref={list}
       // The number of columns can't change on an existing list.
       key={columns}
       numColumns={columns}
@@ -238,7 +288,7 @@ export default function HomeScreen() {
       keyExtractor={(shop) => shop._id}
       renderItem={({ item }) => (
         <View style={{ width: `${100 / columns}%` }} className="p-3">
-          <ShopCard shop={item} hasLocation={location !== null} />
+          <ShopCard shop={item} hasLocation={location !== null} atHome={homeOnly} />
         </View>
       )}
       ListHeaderComponent={header}

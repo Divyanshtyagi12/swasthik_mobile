@@ -33,9 +33,14 @@ function PartnerArea() {
           done: services.some((service) => service.isAvailable),
         },
         {
+          href: '/partner/packages',
+          label: 'Packages & offers',
+          description: 'Bundle tests at a lower price',
+        },
+        {
           href: '/partner/availability',
           label: 'Availability',
-          description: 'Manage booking slots',
+          description: 'Booking slots and home collection',
         },
       ]
     : [{ href: '/partner/register', label: 'Register', description: 'Create owner account' }];

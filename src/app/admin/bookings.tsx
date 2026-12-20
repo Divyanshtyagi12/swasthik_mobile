@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { adminScreen, useAdminUser } from '@/components/admin/admin-provider';
+import { HomeVisitDetails } from '@/components/shops/home-visit-details';
 import { Badge } from '@/components/ui/badge';
 import { Chips } from '@/components/ui/chips';
 import { EmptyText, ErrorText, LoadStatus } from '@/components/ui/feedback';
@@ -60,10 +61,16 @@ function AdminBookings() {
                 <Text className="text-base font-semibold text-gray-900">
                   {booking.serviceName}
                 </Text>
+                {booking.packageTests?.length ? (
+                  <Text className="text-sm text-gray-600">
+                    Package: {booking.packageTests.join(', ')}
+                  </Text>
+                ) : null}
                 <Text className="text-sm text-gray-700">
                   {formatDate(booking.appointmentDate, 'UTC')}, {formatTime(booking.startTime)}
                 </Text>
                 <Text className="text-sm text-gray-600">{booking.shopName}</Text>
+                <HomeVisitDetails booking={booking} />
                 <Text className="text-sm text-gray-600">
                   {booking.userId
                     ? booking.userId.name || booking.userId.email || booking.userId.phoneNumber

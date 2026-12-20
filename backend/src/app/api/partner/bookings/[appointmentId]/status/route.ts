@@ -163,6 +163,7 @@ export async function POST(request: Request, { params }: RouteParams) {
         shopName: booking.shopName,
         shopPhoneNumber: shop.phoneNumber,
         shopAddress: shop.address,
+        homeAddress: booking.homeAddress,
         appointmentDate: booking.appointmentDate,
         startTime: booking.startTime,
         finalPrice: booking.finalPrice,

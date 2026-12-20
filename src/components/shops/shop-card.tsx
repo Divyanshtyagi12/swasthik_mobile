@@ -6,7 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Bone } from '@/components/ui/skeleton';
 import { formatRupees } from '@/lib/format';
 import { formatDistance, googleDirectionsUrl, hasCoordinates } from '@/lib/geo/distance';
+import { homeCollectionBadge } from '@/lib/shops/homeVisit';
 import { discountedPrice } from '@/lib/shops/price';
+import { homeVisitOrDefault } from '@/types/homeVisit';
 import { PublicShop } from '@/types/publicShop';
 
 // Tests shown before "Show all", so a big centre doesn't fill the screen.
@@ -18,9 +20,12 @@ type ShopService = PublicShop['services'][number];
 export function ServiceRow({
   shop,
   shopService,
+  atHome = false,
 }: {
   shop: Pick<PublicShop, '_id' | 'name'>;
   shopService: ShopService;
+  // Booking starts on home collection, when the customer filtered for it.
+  atHome?: boolean;
 }) {
   const service = shopService.serviceId;
   const discount = shopService.discountPercentage || 0;
@@ -55,7 +60,11 @@ export function ServiceRow({
         onPress={() =>
           router.push({
             pathname: '/shops/[shopId]/services/[serviceId]',
-            params: { shopId: shop._id, serviceId: service._id },
+            params: {
+              shopId: shop._id,
+              serviceId: service._id,
+              ...(atHome ? { visit: 'home' } : {}),
+            },
           })
         }
       />
@@ -63,7 +72,15 @@ export function ServiceRow({
   );
 }
 
-export function ShopCard({ shop, hasLocation }: { shop: PublicShop; hasLocation: boolean }) {
+export function ShopCard({
+  shop,
+  hasLocation,
+  atHome = false,
+}: {
+  shop: PublicShop;
+  hasLocation: boolean;
+  atHome?: boolean;
+}) {
   const { address, services } = shop;
 
   const [showAll, setShowAll] = useState(false);
@@ -85,14 +102,34 @@ export function ShopCard({ shop, hasLocation }: { shop: PublicShop; hasLocation:
           </Link>
         </View>
 
-        {shop.distanceKm !== null && (
-          <View className="rounded-full bg-blue-50 px-3 py-1">
-            <Text className="text-sm font-medium text-blue-700">
-              {formatDistance(shop.distanceKm)} away
-            </Text>
-          </View>
-        )}
+        <View className="items-end gap-1">
+          {shop.distanceKm !== null && (
+            <View className="rounded-full bg-blue-50 px-3 py-1">
+              <Text className="text-sm font-medium text-blue-700">
+                {formatDistance(shop.distanceKm)} away
+              </Text>
+            </View>
+          )}
+
+          {/* Packages are on the centre's page. */}
+          {shop.offerCount ? (
+            <Link
+              href={{ pathname: '/shops/[shopId]', params: { shopId: shop._id } }}
+              accessibilityLabel={`${shop.offerCount} package ${shop.offerCount === 1 ? 'offer' : 'offers'} at ${shop.name}`}
+              className="rounded-full bg-orange-50 px-3 py-1 text-sm font-medium text-orange-700">
+              {shop.offerCount} {shop.offerCount === 1 ? 'offer' : 'offers'} ›
+            </Link>
+          ) : null}
+        </View>
       </View>
+
+      {shop.homeCollection && (
+        <View className="mt-2 flex-row">
+          <Text className="overflow-hidden rounded-full bg-teal-50 px-3 py-1 text-sm font-medium text-teal-800">
+            🏠 {homeCollectionBadge(homeVisitOrDefault(shop.homeVisit))}
+          </Text>
+        </View>
+      )}
 
       {shop.description ? (
         <Text className="mt-2 text-sm text-gray-600">{shop.description}</Text>
@@ -125,7 +162,12 @@ export function ShopCard({ shop, hasLocation }: { shop: PublicShop; hasLocation:
       </Text>
 
       {shown.map((shopService) => (
-        <ServiceRow key={shopService._id} shop={shop} shopService={shopService} />
+        <ServiceRow
+          key={shopService._id}
+          shop={shop}
+          shopService={shopService}
+          atHome={atHome}
+        />
       ))}
 
       {hidden > 0 && (

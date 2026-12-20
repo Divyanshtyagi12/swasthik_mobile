@@ -2,9 +2,11 @@ import { NextResponse } from "next/server";
 
 import { distanceKm, hasCoordinates, isValidCoordinates } from "@/lib/geo/distance";
 import { connectDB } from "@/lib/mongodb/connection";
+import { LIVE_PACKAGE_FILTER, publicPackages } from "@/lib/packages/packageRules";
 import { parseQuery, searchCentre } from "@/lib/search/shopSearch";
 import { PUBLIC_SHOP_FIELDS, PUBLIC_SHOP_FILTER } from "@/lib/shops/shopRules";
 
+import Package from "@/models/package";
 import Shop from "@/models/shop";
 import Service from "@/models/service";
 import ShopService from "@/models/shopservice";
@@ -17,7 +19,7 @@ const POPULAR_COUNT = 5;
  * q searches test names and categories, and centre names and areas
  * (see shopSearch.ts). With the customer's location, each shop gets
  * distanceKm and the nearest come first; shops without a map pin go
- * last. popular lists the tests offered by the most centres, for
+ * last. offerCount is how many packages the shop has on offer. popular lists the tests offered by the most centres, for
  * search suggestions.
  */
 
@@ -41,6 +43,11 @@ export async function GET(request: Request) {
       .select(PUBLIC_SHOP_FIELDS)
       .lean();
 
+    const packages = await Package.find({
+      shopId: { $in: shops.map((shop) => shop._id) },
+      ...LIVE_PACKAGE_FILTER,
+    }).lean();
+
     const all = await Promise.all(
       shops.map(async (shop) => {
         const services = await ShopService.find({
@@ -53,9 +60,14 @@ export async function GET(request: Request) {
           })
           .lean();
 
+        const shopPackages = packages.filter(
+          (pkg) => String(pkg.shopId) === String(shop._id)
+        );
+
         return {
           ...shop,
           services,
+          offerCount: publicPackages(shopPackages, services).length,
           distanceKm:
             origin && hasCoordinates(shop.address)
               ? Math.round(distanceKm(origin, shop.address) * 100) / 100

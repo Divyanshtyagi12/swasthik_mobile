@@ -3,6 +3,7 @@ import { Linking, Text, View } from 'react-native';
 
 import { BookingReport, BookingReportInfo } from '@/components/partner/booking-report';
 import { ownerScreen, useOwnerShop } from '@/components/partner/partner-provider';
+import { HomeVisitDetails } from '@/components/shops/home-visit-details';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ErrorText, LoadStatus } from '@/components/ui/feedback';
@@ -66,6 +67,11 @@ function BookingCard({
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1 gap-0.5">
           <Text className="text-base font-semibold text-gray-900">{booking.serviceName}</Text>
+          {booking.packageTests?.length ? (
+            <Text className="text-sm font-medium text-blue-700">
+              Package: {booking.packageTests.join(', ')}
+            </Text>
+          ) : null}
           <Text className="text-sm text-gray-700">
             {formatDate(booking.appointmentDate, 'UTC')}, {formatTime(booking.startTime)} –{' '}
             {formatTime(booking.endTime)}
@@ -83,6 +89,8 @@ function BookingCard({
           />
         </View>
       </View>
+
+      <HomeVisitDetails booking={booking} forCentre />
 
       {customer && (customer.phoneNumber || customer.email) && (
         <View className="flex-row flex-wrap gap-x-5">

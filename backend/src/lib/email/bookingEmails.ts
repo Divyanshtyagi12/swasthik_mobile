@@ -12,6 +12,13 @@ interface BookingEmailDetails {
     state: string;
     pincode: string;
   };
+  // For home collection: where the collector goes, shown in place of
+  // the centre's address.
+  homeAddress?: {
+    addressLine: string;
+    landmark?: string;
+    pincode: string;
+  };
   appointmentDate: Date;
   startTime: string;
   finalPrice: number;
@@ -46,7 +53,14 @@ function sendBookingEmail(
     ["Provider", details.shopName],
   ];
 
-  if (shopAddress) {
+  if (details.homeAddress) {
+    const { addressLine, landmark, pincode } = details.homeAddress;
+
+    rows.push([
+      "Home sample collection at",
+      [addressLine, landmark, pincode].filter(Boolean).join(", "),
+    ]);
+  } else if (shopAddress) {
     rows.push([
       "Address",
       `${shopAddress.addressLine}, ${shopAddress.city}, ${shopAddress.state} - ${shopAddress.pincode}`,
